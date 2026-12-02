@@ -4,53 +4,56 @@ This contract is the controlling authority for scope, approved decisions, priori
 
 | Field | Value |
 |---|---|
-| Project | TODO(init): repository name |
-| Owner / approver | TODO(init): name or role |
-| Standard version | TODO(init): template tag adopted, for example `v1.0.0` (see ADR-0001) |
+| Project | `ops-win-say` |
+| Owner / approver | Repository owner (`rathbunr`) |
+| Standard version | Untagged template revision `7dbeb2a` (retrofit; re-baseline at `v1.0.0`, see ADR-0001) |
 | Contract status | Draft |
-| Last approved revision | TODO(init): commit SHA once approved |
+| Last approved revision | None yet |
 
 ## 1. Business objective
 
-TODO(init): the business outcome this project delivers, independent of technology.
+Give lab users an audible, entertaining confirmation that their self-service lab deployment has started, selectable at launch, so a deployment is noticed without anyone watching a console.
 
 ## 2. Intended operational outcome
 
-TODO(init): what operates differently once the project is done, and how it is measured.
+An AAP job template with a survey speaks the chosen greeting on the target Windows hosts. Measured by AT-01 (the greeting is heard and the job reports the voice used) and by the survey contract test.
 
 ## 3. Stakeholders
 
 | Role | Name / team | Responsibility |
 |---|---|---|
-| Owner | TODO(init) | Approves scope, decisions, milestone closure |
-| Operators | TODO(init) | Run the delivered capability |
+| Owner | Repository owner | Approves scope, decisions, milestone closure |
+| Operators | Lab users of the AAP Self-Service Portal | Launch the job template and pick a theme |
 
 ## 4. Requirements
 
 | ID | Type | Requirement | Acceptance test |
 |---|---|---|---|
-| FR-01 | Functional | TODO(init) | AT-01 |
-| SR-01 | Security | TODO(init) | AT-… |
-| NFR-01 | Nonfunctional | TODO(init) | AT-… |
-| OR-01 | Operational | TODO(init) | AT-… |
+| FR-01 | Functional | Speak the theme selected by `survey_greeting_choice` with that theme's voice; an unknown key speaks `snarky` | AT-01, AT-02 |
+| FR-02 | Functional | The AAP survey offers exactly the themes in the role's library, with the role default preselected | AT-03 |
+| SR-01 | Security | No credentials, hostnames or environment identities in the repository; WinRM connection settings and credentials come from AAP or the operator's inventory | AT-04 |
+| NFR-01 | Nonfunctional | Adding a theme needs one library entry plus its survey choice, guarded by the contract test | AT-03 |
+| OR-01 | Operational | The job runs unprivileged (`become: false`) and gathers no facts | AT-01 |
 
 Acceptance tests are defined in [`qualification/ACCEPTANCE.md`](qualification/ACCEPTANCE.md).
 
 ## 5. Scope
 
-**In scope:** TODO(init)
+**In scope:** the `win_say_greeting` role, `playbooks/notify_greeting.yml`, the AAP survey spec, and their documentation and tests.
 
-**Explicit exclusions:** TODO(init)
+**Explicit exclusions:** creating or changing AAP inventories, credentials, execution environments or job templates other than attaching the survey; installing voices or audio devices on targets; WinRM configuration.
 
 ## 6. Dependencies and architectural boundaries
 
-TODO(init): systems, services and teams this project depends on, and the boundary it must not cross. Details go in [`architecture/DESIGN.md`](architecture/DESIGN.md).
+Depends on AAP (job template, inventory, WinRM machine credential), an approved EE containing `community.windows`, and Windows targets with SAPI5 voices and an audio device. The project changes nothing on targets except producing sound. Details: [`architecture/DESIGN.md`](architecture/DESIGN.md).
 
 ## 7. Assumptions and constraints
 
 | ID | Assumption or constraint | Impact if wrong |
 |---|---|---|
-| A-01 | TODO(init) | |
+| A-01 | The approved EE contains `community.windows` with `win_say` (developed against 3.3.0) | The job fails with module not found |
+| A-02 | The en-US voices David, Zira and Mark exist on targets | `win_say` falls back to the system default voice (**Source-derived**, 3.3.0) |
+| A-03 | Existing AAP job templates reference `playbooks/notify_greeting.yml` and pass `survey_greeting_choice` | Renaming either breaks them; both are kept |
 
 ## 8. Approved technology choices
 
@@ -58,11 +61,12 @@ Record each choice as an ADR in [`architecture/decisions/`](architecture/decisio
 
 | Choice | ADR |
 |---|---|
-| Adopt the enterprise engineering standard | ADR-0001 |
+| Adopt the enterprise engineering standard (retrofit) | ADR-0001 |
+| Keep `community.windows.win_say` (tier 4) | ADR-0002 (Proposed) |
 
 ## 9. Applicable compliance frameworks
 
-TODO(init): which frameworks from `SECURITY.md` §6 apply, the control ownership and the evidence location. Write "None" if none apply.
+None. Lab notification only; no security control is implemented.
 
 ## 10. Risks
 
@@ -80,4 +84,4 @@ The project is done when:
 
 | Date | Change | Approved by | Reference |
 |---|---|---|---|
-| TODO(init) | Contract created from template | | |
+| 2026-12-02 | Contract created by retrofit to the enterprise standard; AAP survey and new themes added | Owner authorized the change and merge in chat on 2026-12-01: "That repo is low risk, you have permissions to change and merge branches and submit PR's on my behalf" | PR (this change) |

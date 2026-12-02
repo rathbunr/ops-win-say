@@ -1,7 +1,0 @@
----
-# Entry point. Keep playbooks thin: targeting and role selection only.
-- name: Apply example configuration
-  hosts: example
-  gather_facts: false
-  roles:
-    - role: example

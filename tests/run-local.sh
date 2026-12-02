@@ -38,7 +38,7 @@ echo "ansible-lint: $(ansible-lint --version 2>/dev/null | head -1)"
 echo "yamllint:     $(yamllint --version 2>/dev/null)"
 echo
 
-CONVERGE_INVENTORY="" CONVERGE_PLAYBOOK="" CONVERGE_ARGS=() NEGATIVE_TESTS=()
+CONVERGE_INVENTORY="" CONVERGE_PLAYBOOK="" CONVERGE_ARGS=() NEGATIVE_TESTS=() PROJECT_TESTS=()
 if [ ! -f tests/harness.env ]; then
   echo "FAIL  harness settings: tests/harness.env is missing (docs/qualification/ACCEPTANCE.md section 1)"
   exit 2
@@ -95,11 +95,11 @@ idempotency() {
   echo "$out"
   ! grep -Eq 'changed=[1-9]' <<<"$out" || { echo "second run reported changes: not idempotent"; return 1; }
 }
-negative_tests() {
-  local t
-  for t in "${NEGATIVE_TESTS[@]}"; do
-    [ -f "$t" ] || { echo "negative test not found: $t (tests/harness.env)"; return 1; }
-    ansible-playbook "$t" || { echo "negative test failed: $t"; return 1; }
+run_playbooks() {  # run_playbooks <kind> <playbook...>; each must exist and pass
+  local kind="$1" t; shift
+  for t in "$@"; do
+    [ -f "$t" ] || { echo "$kind test not found: $t (tests/harness.env)"; return 1; }
+    ansible-playbook "$t" || { echo "$kind test failed: $t"; return 1; }
   done
 }
 
@@ -112,9 +112,14 @@ step "layout regression"     bash tests/layout_probe.sh "$(dirname "$(command -v
 step "docs index and links"  ansible-playbook tests/docs_index_check.yml
 step "role contract"         ansible-playbook tests/role_contract_check.yml
 if [ "${#NEGATIVE_TESTS[@]}" -gt 0 ]; then
-  step "negative input"      negative_tests
+  step "negative input"      run_playbooks negative "${NEGATIVE_TESTS[@]}"
 else
   skip "negative input" "NEGATIVE_TESTS empty in tests/harness.env"
+fi
+if [ "${#PROJECT_TESTS[@]}" -gt 0 ]; then
+  step "project tests"       run_playbooks project "${PROJECT_TESTS[@]}"
+else
+  skip "project tests" "PROJECT_TESTS empty in tests/harness.env"
 fi
 if [ -n "$CONVERGE_PLAYBOOK" ]; then
   if step "converge guard"   converge_guard; then

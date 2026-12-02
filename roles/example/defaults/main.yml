@@ -1,3 +1,0 @@
----
-# Safe, non-environment defaults only. Required security inputs have no default.
-example_message: Managed by Ansible

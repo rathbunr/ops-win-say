@@ -1,0 +1,19 @@
+---
+argument_specs:
+  main:
+    short_description: Speak a themed greeting on Windows hosts
+    description:
+      - Selects a theme from greetings_library and speaks it with community.windows.win_say.
+      - An unknown theme key falls back to the snarky theme; it is not rejected.
+    options:
+      survey_greeting_choice:
+        type: str
+        required: false
+        default: space2001
+        description: Theme key. Set by the AAP survey (aap/notify_greeting.survey_spec.json) or -e.
+      greetings_library:
+        type: dict
+        required: false
+        description:
+          - Theme dictionary. Each value has voice (SAPI5 voice name) and message.
+          - Must contain the snarky key, which is the fallback.

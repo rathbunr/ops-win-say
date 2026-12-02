@@ -22,7 +22,8 @@ Every active document is listed here with its single area of authority. Check th
 |---|---|
 | [DESIGN](architecture/DESIGN.md) | Architecture, interfaces, execution model, trust boundaries |
 | [ADR-0000 template](architecture/decisions/0000-template.md) | ADR format |
-| [ADR-0001](architecture/decisions/0001-adopt-enterprise-standard.md) | Adopted standard version |
+| [ADR-0001](architecture/decisions/0001-adopt-enterprise-standard.md) | Adopted standard version (retrofit) |
+| [ADR-0002](architecture/decisions/0002-keep-community-windows-win-say.md) | Speech module choice |
 
 ## Operations (how-to)
 
@@ -30,6 +31,7 @@ Every active document is listed here with its single area of authority. Check th
 |---|---|
 | [OPERATIONS](operations/OPERATIONS.md) | Prerequisites, install, configure, run (CLI and AAP) |
 | [RECOVERY](operations/RECOVERY.md) | Diagnostics, known failure modes, restoration |
+| [AAP PowerShell pattern](aap-powershell-pattern.md) | Pre-existing general AAP REST reference (BL-06) |
 
 ## Reference
 
@@ -43,6 +45,7 @@ Every active document is listed here with its single area of authority. Check th
 | Document | Authoritative for |
 |---|---|
 | [ACCEPTANCE](qualification/ACCEPTANCE.md) | Verification procedures, pass/fail criteria, evidence format |
+| [Retrofit evidence](qualification/evidence/2026-12-02-retrofit.md) | Retrofit validation, behavior equivalence |
 
 ## Repository templates
 

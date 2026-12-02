@@ -5,6 +5,10 @@
 # Usage: layout_probe.sh [ansible-bin-dir]   (default: directory of ansible-playbook on PATH)
 set -euo pipefail
 BIN="${1:-$(dirname "$(command -v ansible-playbook)")}"
+# The probe tests discovery from its own throwaway ansible.cfg files. Environment settings
+# take precedence over ansible.cfg, so clear the ones that would override what is under test
+# (for example, a developer's ANSIBLE_COLLECTIONS_PATH for development-only collections).
+unset ANSIBLE_COLLECTIONS_PATH ANSIBLE_COLLECTIONS_PATHS ANSIBLE_ROLES_PATH ANSIBLE_INVENTORY
 WORK="$(mktemp -d)"; chmod 0755 "$WORK"; trap 'rm -rf "$WORK"' EXIT
 fail=0
 expect() {  # expect <label> <actual> <required substring>

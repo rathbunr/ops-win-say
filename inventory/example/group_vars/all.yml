@@ -1,5 +1,0 @@
----
-# Inventory-relative variables: the single authoritative location for environment
-# values (docs/STANDARD.md section 5.3). Inputs are documented in docs/reference/INPUTS.md.
-example_target_dir: /srv/example-project
-example_file_mode: "0640"
