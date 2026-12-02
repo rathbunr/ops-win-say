@@ -18,15 +18,6 @@ Provides themed voice greetings spoken aloud on target Windows hosts via [commun
 | `picard` | Microsoft Mark Desktop | Make it so — warp speed deployment |
 | `grogu` | Microsoft Zira Desktop | Awkward silence... then compliance |
 | `snarky` | Microsoft Zira Desktop | Meta-commentary on automation (default fallback) |
-| `coffee` | Microsoft Mark Desktop | Brewing the lab and the coffee in parallel |
-| `forecast` | Microsoft Zira Desktop | Weather report: scattered containers, chance of YAML |
-| `pirate` | Microsoft David Desktop | Failed handlers walk the plank |
-| `play_by_play` | Microsoft Mark Desktop | Sportscaster calls the converge |
-| `nature_documentary` | Microsoft David Desktop | The shy, nocturnal systems engineer |
-| `zen` | Microsoft Zira Desktop | Your indentation is at peace |
-| `dad_joke` | Microsoft David Desktop | Too many unresolved handlers |
-| `captain` | Microsoft Mark Desktop | Tray tables up, secrets vaulted |
-| `help_desk` | Microsoft Zira Desktop | Please hold while we turn it off and on again |
 
 ## Requirements
 
@@ -39,8 +30,6 @@ Provides themed voice greetings spoken aloud on target Windows hosts via [commun
 ### AAP Job Template Survey
 
 Configure a survey dropdown with the variable name `survey_greeting_choice` and populate the options with the theme keys above.
-
-The ready-made survey is [`aap/notify_greeting.survey_spec.json`](aap/notify_greeting.survey_spec.json). Attach it with the PowerShell steps in [`docs/operations/OPERATIONS.md`](docs/operations/OPERATIONS.md) §3.
 
 ### Manual Execution
 
@@ -59,19 +48,6 @@ ops-win-say/
     └── notify_greeting.yml
 ```
 
-Since the retrofit to the enterprise engineering standard, the layout is:
-
-```
-ops-win-say/
-├── README.md  AGENTS.md  CONTRIBUTING.md  SECURITY.md  ansible.cfg  ansible-navigator.yml
-├── aap/notify_greeting.survey_spec.json      # AAP survey (theme dropdown)
-├── playbooks/notify_greeting.yml             # entry point; path unchanged for AAP
-├── roles/win_say_greeting/                   # greeting library (defaults) and tasks
-├── requirements/dev-collections.yml          # development only; the EE supplies runtime content
-├── tests/                                    # tests/run-local.sh
-└── docs/                                     # start at docs/INDEX.md
-```
-
 ## AAP Job Template Configuration
 
 - **Connection type:** Ensure the template uses a Machine credential with WinRM access (e.g. `svc_ansible_win`)
@@ -80,12 +56,6 @@ ops-win-say/
 ## Adding New Themes
 
 Add a new entry to `greetings_library` in the playbook with a `voice` and `message` key, then add the key to your AAP survey dropdown. No other changes required.
-
-Since the retrofit, `greetings_library` lives in [`roles/win_say_greeting/defaults/main.yml`](roles/win_say_greeting/defaults/main.yml), and the survey key goes in `aap/notify_greeting.survey_spec.json`. `tests/run-local.sh` fails if the two disagree. Steps: [`docs/operations/OPERATIONS.md`](docs/operations/OPERATIONS.md) §3.
-
-## Engineering standard
-
-This repository follows the enterprise engineering standard (retrofit, see [ADR-0001](docs/architecture/decisions/0001-adopt-enterprise-standard.md)). Documentation index: [`docs/INDEX.md`](docs/INDEX.md). Validate locally with `tests/run-local.sh`.
 
 ## License
 

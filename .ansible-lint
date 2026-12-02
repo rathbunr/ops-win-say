@@ -1,6 +1,0 @@
----
-# ansible-lint configuration (docs/STANDARD.md section 7.1).
-profile: production
-exclude_paths:
-  - .git/
-  - .template/evidence/
