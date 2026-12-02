@@ -1,0 +1,44 @@
+---
+# Contract consistency: for every role and every argument_specs entry point, each input documented with a default in
+# meta/argument_specs.yml must equal the value in defaults/main.yml. Ansible always takes the
+# effective default from defaults/main.yml (the argument_specs default is documentation only),
+# so the two must not drift. Reads files only.
+- name: Role argument_specs and defaults consistency
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    roles_dir: "{{ playbook_dir | dirname }}/roles"
+  tasks:
+    - name: Find role argument specs
+      ansible.builtin.find:
+        paths: "{{ roles_dir }}"
+        patterns: argument_specs.yml
+        recurse: true
+      register: role_specs
+
+    - name: Compare documented defaults with defaults/main.yml
+      ansible.builtin.set_fact:
+        role_contract_drift: >-
+          {%- set ns = namespace(out=[]) -%}
+          {%- for s in role_specs.files | map(attribute='path') | sort -%}
+          {%- set role = s | dirname | dirname -%}
+          {%- set dfile = role ~ '/defaults/main.yml' -%}
+          {%- set defaults = (lookup('ansible.builtin.file', dfile) | from_yaml) if (dfile is exists) else {} -%}
+          {%- for entry, espec in ((lookup('ansible.builtin.file', s) | from_yaml).argument_specs | default({})).items() -%}
+          {%- for name, spec in (espec.options | default({}, true)).items() -%}
+          {%- if 'default' in spec and (defaults | default({}, true)).get(name) != spec.default -%}
+          {%- set ns.out = ns.out + [(role | basename) ~ '/' ~ entry ~ ': ' ~ name] -%}
+          {%- elif spec.required | default(false) and name in (defaults | default({}, true)) -%}
+          {%- set ns.out = ns.out + [(role | basename) ~ '/' ~ entry ~ ': ' ~ name ~ ' is required but has a default'] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {{ ns.out }}
+
+    - name: Assert no drift
+      ansible.builtin.assert:
+        that: role_contract_drift | length == 0
+        fail_msg: "argument_specs/defaults mismatch: {{ role_contract_drift }}"
+        success_msg: "argument_specs defaults match defaults/main.yml ({{ role_specs.files | length }} roles)"
