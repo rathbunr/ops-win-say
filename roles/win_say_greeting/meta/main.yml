@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: rathbunr
+  description: Speak a themed greeting on Windows hosts
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Windows
+      versions:
+        - all
+dependencies: []
